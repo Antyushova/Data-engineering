@@ -20,6 +20,8 @@ def load_and_show_data():
         # gdown.download возвращает путь при успехе и None при ошибке
         downloaded = gdown.download(id=file_id, output=output_file, quiet=False)
         if downloaded is None:
+            # Страховка от битого файла
+            Path(output_file).unlink(missing_ok=True)
             print("Ошибка: Не удалось скачать файл. Возможно, превышен лимит Google Drive или нет интернета.")
             return
     else:
