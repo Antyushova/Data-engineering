@@ -17,11 +17,10 @@ def load_and_show_data():
     # Скачиваем файл, только если его еще нет
     if not Path(output_file).exists():
         print("Файл не найден. Скачиваем...")
-        try:
-            gdown.download(id=file_id, output=output_file, quiet=False)
-        except Exception as e:
-            print(f"Ошибка при скачивании: {e}")
-            print("Проверьте интернет или лимиты Google Drive")
+        # gdown.download возвращает путь при успехе и None при ошибке
+        downloaded = gdown.download(id=file_id, output=output_file, quiet=False)
+        if downloaded is None:
+            print("Ошибка: Не удалось скачать файл. Возможно, превышен лимит Google Drive или нет интернета.")
             return
     else:
         print("Файл уже скачан, используем его.")
