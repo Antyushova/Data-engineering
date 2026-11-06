@@ -35,14 +35,8 @@ print("Path to dataset files:", path)
 
 **Как развернуть окружение и запустить скрипт**
 
-1. Установите `uv` (если еще не установлен):
-
-`pip install uv`
-
-2. Синхронизируйте зависимости из `pyproject.toml` (создаст окружение и установит pandas, gdown):
-
-`uv sync`
-
-3. Запустите скрипт:
-
-`uv run python data_loader.py`
+```bash
+pip install uv
+uv sync
+uv run python data_loader.py
+```
