@@ -5,46 +5,79 @@ from pathlib import Path
 # Константы верхнего уровня
 FILE_ID = "1DOeTDP_pXucQPUl2GR0uTaNKJzYvOjC6"
 OUTPUT_FILE = "mixed_desc.csv"
+PARQUET_FILE = "mixed_desc.parquet"
 
-def load_and_show_data():
-    """
-    Функция скачивает датасет с Google Drive (если его нет локально)
-    и выводит первые 10 строк в консоль.
-    """
-    # Настройка отображения всех столбцов
-    pd.set_option("display.max_columns", None)
-    
-    # Скачиваем файл, только если его еще нет
+def load_data():
+    """Скачивает и читает датасет."""
     if not Path(OUTPUT_FILE).exists():
         print("Файл не найден. Скачиваем...")
         downloaded = gdown.download(id=FILE_ID, output=OUTPUT_FILE, quiet=False)
         if downloaded is None:
-            # Страховка от битого файла
             Path(OUTPUT_FILE).unlink(missing_ok=True)
-            print("Ошибка: Не удалось скачать файл. Возможно, превышен лимит Google Drive или нет интернета.")
-            return
+            raise RuntimeError("Не удалось скачать файл. Проверьте интернет или лимиты Google Drive.")
     else:
         print("Файл уже скачан, используем его.")
     
-    # Читаем датасет с обработкой ошибок
-    try:
-        print(f"Чтение файла {OUTPUT_FILE}...")
-        df = pd.read_csv(OUTPUT_FILE)
-    except FileNotFoundError:
-        print("Ошибка: Файл не найден после скачивания. Возможно, ссылка недействительна.")
-        return
-    except Exception as e:
-        print(f"Ошибка при чтении CSV: {e}")
-        return
+    return pd.read_csv(OUTPUT_FILE)
+
+def cast_types(df):
+    """
+    Приводит типы данных в датасете к правильным.
+    Возвращает новый DataFrame.
+    """
+    df = df.copy()
     
-    # Выводим информацию о датасете
-    print(f"\nРазмер датасета: {df.shape}")
-    print("\nИнформация о типах данных:")
-    df.info()
+    # 1. CIDs - идентификаторы, оставляем строками
+    df['CIDs'] = df['CIDs'].astype(str)
     
-    # Выводим первые 10 строк
-    print("\nПервые 10 строк датасета:")
-    print(df.head(10))
+    # 2. Целевой столбец - строки с подчеркиваниями
+    df['EC1_EC2_EC3_EC4_EC5_EC6'] = df['EC1_EC2_EC3_EC4_EC5_EC6'].astype(str)
+    
+    # 3. Все остальные столбцы (признаки) - числа (float)
+    exclude_cols = ['CIDs', 'EC1_EC2_EC3_EC4_EC5_EC6']
+    for col in df.columns:
+        if col not in exclude_cols:
+            df[col] = pd.to_numeric(df[col], errors='coerce')
+    
+    return df
+
+def save_to_parquet(df, output_path=PARQUET_FILE):
+    """Сохраняет DataFrame в формат .parquet."""
+    df.to_parquet(output_path, index=False)
+    print(f"Данные сохранены в {output_path}")
+
+def load_and_show_data():
+    """
+    Основная функция: загружает данные, показывает их,
+    приводит типы и сохраняет в parquet.
+    """
+    # Настройка отображения всех столбцов
+    pd.set_option("display.max_columns", None)
+    
+    # 1. Загрузка
+    print("Загрузка данных...")
+    df_raw = load_data()
+    
+    # 2. Показываем сырые данные
+    print(f"\nРазмер датасета: {df_raw.shape}")
+    print("\nИнформация о типах данных (до приведения):")
+    df_raw.info()
+    print("\nПервые 10 строк датасета (до приведения):")
+    print(df_raw.head(10))
+    
+    # 3. Приведение типов
+    print("\nПриведение типов...")
+    df_clean = cast_types(df_raw)
+    
+    # 4. Показываем результат приведения
+    print("\nТипы данных после приведения (первые 10 столбцов):")
+    print(df_clean.dtypes.head(10))
+    print("\nПервые 10 строк датасета (после приведения):")
+    print(df_clean.head(10))
+    
+    # 5. Сохранение в parquet
+    print("\nСохранение в parquet...")
+    save_to_parquet(df_clean)
 
 if __name__ == '__main__':
     load_and_show_data()
