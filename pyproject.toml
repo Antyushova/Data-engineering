@@ -1,0 +1,7 @@
+[project]
+name = "hw2-data-loader"
+version = "0.1.0"
+dependencies = [
+    "pandas",
+    "gdown",
+]
