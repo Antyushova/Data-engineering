@@ -35,8 +35,17 @@ print("Path to dataset files:", path)
 
 **Как развернуть окружение и запустить скрипт**
 
+1. Установите `uv`:
 ```bash
 pip install uv
+```
+
+2. Синхронизируйте зависимости:
+```bash
 uv sync
+```
+
+3. Запустите скрипт:
+```bash
 uv run python data_loader.py
 ```
