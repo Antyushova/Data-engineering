@@ -108,7 +108,7 @@ EDA выполнен в Jupyter Notebook: `notebooks/EDA.ipynb`.
 ```bash
 uv sync
 uv run python data_loader.py
-uv run --with jupyter jupyter lab
+uv run --with jupyter jupyter notebook
 ```
 
 Если нужное ядро отсутствует в списке, зарегистрируйте его на своём компьютере. Для этого в окружении проекта должен быть установлен `ipykernel`:
