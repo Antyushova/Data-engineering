@@ -35,7 +35,7 @@ def cast_types(df: pd.DataFrame) -> pd.DataFrame:
     if 'EC1_EC2_EC3_EC4_EC5_EC6' not in df.columns:
         raise ValueError("в датасете нет целевого столбца EC1_EC2_EC3_EC4_EC5_EC6")
 
-    # 1. CIDs - идентификаторы, оставляем строками (с защитой от .0)
+    # 1. CIDs - идентификаторы, оставляем строками
     df['CIDs'] = df['CIDs'].astype(str)
 
     # 2. Целевой столбец - оставляем строкой
@@ -45,9 +45,9 @@ def cast_types(df: pd.DataFrame) -> pd.DataFrame:
     exclude_cols = {'CIDs', 'EC1_EC2_EC3_EC4_EC5_EC6'}
     for col in df.columns:
         if col not in exclude_cols:
-            # Показываем проблемные значения
             original = df[col]
             converted = pd.to_numeric(original, errors='coerce')
+            # Выводим значения, которые не удалось преобразовать
             bad_mask = converted.isna() & original.notna()
             if bad_mask.any():
                 print(f"В столбце {col} не удалось преобразовать: {original[bad_mask].unique()[:5]}")
@@ -56,14 +56,12 @@ def cast_types(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def report_missing(df: pd.DataFrame) -> None:
-    """Печатает отчет о пропусках"""
-    print("\nПроверка пропусков после приведения типов:")
-    missing = df.isna().sum()
-    if missing.sum() > 0:
-        print(missing[missing > 0])
-    else:
-        print("Пропусков нет — данные чистые")
+def report_missing(df: pd.DataFrame) -> pd.Series:
+    """
+    Возвращает Series с количеством пропусков по столбцам
+    Печать отчета выполняется в run_pipeline
+    """
+    return df.isna().sum()
 
 
 def save_to_parquet(df: pd.DataFrame, output_path: str = PARQUET_FILE) -> None:
@@ -95,7 +93,12 @@ def run_pipeline() -> None:
     df_clean = cast_types(df_raw)
 
     # 4. Отчет о пропусках
-    report_missing(df_clean)
+    print("\nПроверка пропусков после приведения типов:")
+    missing = report_missing(df_clean)
+    if missing.sum() > 0:
+        print(missing[missing > 0])
+    else:
+        print("Пропусков нет — данные чистые.")
 
     # 5. Показываем результат приведения
     print("\nТипы данных после приведения (первые 10 столбцов):")
