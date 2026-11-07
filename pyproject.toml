@@ -1,5 +1,5 @@
 [project]
-name = "hw2-data-loader"
+name = "data-engineering-homeworks"
 version = "0.1.0"
 requires-python = ">=3.10"
 dependencies = [
