@@ -19,7 +19,18 @@ def load_data() -> pd.DataFrame:
     else:
         print("Файл уже скачан, используем его")
 
-    return pd.read_csv(OUTPUT_FILE)
+    # Проверка на битый файл
+    try:
+        df = pd.read_csv(OUTPUT_FILE)
+    except Exception as e:
+        print(f"Ошибка при чтении файла: {e}. Удаляем и скачиваем заново...")
+        Path(OUTPUT_FILE).unlink(missing_ok=True)
+        downloaded = gdown.download(id=FILE_ID, output=OUTPUT_FILE, quiet=False)
+        if downloaded is None:
+            raise RuntimeError("Не удалось скачать файл после сброса")
+        df = pd.read_csv(OUTPUT_FILE)
+    
+    return df
 
 
 def cast_types(df: pd.DataFrame) -> pd.DataFrame:
@@ -35,11 +46,11 @@ def cast_types(df: pd.DataFrame) -> pd.DataFrame:
     if 'EC1_EC2_EC3_EC4_EC5_EC6' not in df.columns:
         raise ValueError("в датасете нет целевого столбца EC1_EC2_EC3_EC4_EC5_EC6")
 
-    # 1. CIDs - идентификаторы, оставляем строками
-    df['CIDs'] = df['CIDs'].astype(str)
+    # 1. CIDs - идентификаторы, оставляем строками (astype('string') сохраняет NaN как NA)
+    df['CIDs'] = df['CIDs'].astype('string')
 
     # 2. Целевой столбец - оставляем строкой
-    df['EC1_EC2_EC3_EC4_EC5_EC6'] = df['EC1_EC2_EC3_EC4_EC5_EC6'].astype(str)
+    df['EC1_EC2_EC3_EC4_EC5_EC6'] = df['EC1_EC2_EC3_EC4_EC5_EC6'].astype('string')
 
     # 3. Все остальные столбцы (признаки) - числа (float)
     exclude_cols = {'CIDs', 'EC1_EC2_EC3_EC4_EC5_EC6'}
@@ -47,10 +58,10 @@ def cast_types(df: pd.DataFrame) -> pd.DataFrame:
         if col not in exclude_cols:
             original = df[col]
             converted = pd.to_numeric(original, errors='coerce')
-            # Выводим значения, которые не удалось преобразовать
+            # Выводим значения и их количество
             bad_mask = converted.isna() & original.notna()
             if bad_mask.any():
-                print(f"В столбце {col} не удалось преобразовать: {original[bad_mask].unique()[:5]}")
+                print(f"В столбце {col} не удалось преобразовать {bad_mask.sum()} значений. Примеры: {original[bad_mask].unique()[:5]}")
             df[col] = converted
 
     return df
@@ -59,13 +70,12 @@ def cast_types(df: pd.DataFrame) -> pd.DataFrame:
 def report_missing(df: pd.DataFrame) -> pd.Series:
     """
     Возвращает Series с количеством пропусков по столбцам
-    Печать отчета выполняется в run_pipeline
     """
     return df.isna().sum()
 
 
 def save_to_parquet(df: pd.DataFrame, output_path: str = PARQUET_FILE) -> None:
-    """Сохраняет DataFrame в формат .parquet"""
+    """Сохраняет DataFrame в формат .parquet."""
     df.to_parquet(output_path, index=False)
     print(f"Данные сохранены в {output_path}")
 
@@ -98,7 +108,7 @@ def run_pipeline() -> None:
     if missing.sum() > 0:
         print(missing[missing > 0])
     else:
-        print("Пропусков нет — данные чистые.")
+        print("Пропусков нет - данные чистые.")
 
     # 5. Показываем результат приведения
     print("\nТипы данных после приведения (первые 10 столбцов):")
