@@ -30,7 +30,7 @@ def fetch_weather_data():
     # Добавляем производные признаки
     df['hour'] = df['time'].dt.hour
     df['month'] = df['time'].dt.month
-    df['day_of_week'] = df['time'].dt.dayofweek
+    df['day_of_week'] = df['time'].dt.day_of_week
     df['is_raining'] = (df['rain'] > 0).astype(int)
     df['is_snowing'] = (df['snowfall'] > 0).astype(int)
     df['temp_fahrenheit'] = df['temperature_2m'] * 9/5 + 32
