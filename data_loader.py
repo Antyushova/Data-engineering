@@ -9,7 +9,7 @@ PARQUET_FILE = "mixed_desc.parquet"
 
 
 def load_data() -> pd.DataFrame:
-    """Скачивает и читает датасет."""
+    """Скачивает и читает датасет"""
     if not Path(OUTPUT_FILE).exists():
         print("Файл не найден. Скачиваем...")
         downloaded = gdown.download(id=FILE_ID, output=OUTPUT_FILE, quiet=False)
@@ -17,15 +17,15 @@ def load_data() -> pd.DataFrame:
             Path(OUTPUT_FILE).unlink(missing_ok=True)
             raise RuntimeError("Не удалось скачать файл. Проверьте интернет или лимиты Google Drive.")
     else:
-        print("Файл уже скачан, используем его.")
+        print("Файл уже скачан, используем его")
 
     return pd.read_csv(OUTPUT_FILE)
 
 
 def cast_types(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Приводит типы данных в датасете к правильным.
-    Возвращает новый DataFrame.
+    Приводит типы данных в датасете к правильным
+    Возвращает новый DataFrame
     """
     df = df.copy()
 
@@ -35,41 +35,47 @@ def cast_types(df: pd.DataFrame) -> pd.DataFrame:
     if 'EC1_EC2_EC3_EC4_EC5_EC6' not in df.columns:
         raise ValueError("в датасете нет целевого столбца EC1_EC2_EC3_EC4_EC5_EC6")
 
-    # 1. CIDs - идентификаторы, оставляем строками
+    # 1. CIDs - идентификаторы, оставляем строками (с защитой от .0)
     df['CIDs'] = df['CIDs'].astype(str)
 
-    # 2. Целевой столбец - оставляем строкой.
-    # В задании не сказано разбивать его на отдельные столбцы,
-    # поэтому сохраняем как есть (формат "1_1_1_1_0_1").
+    # 2. Целевой столбец - оставляем строкой
     df['EC1_EC2_EC3_EC4_EC5_EC6'] = df['EC1_EC2_EC3_EC4_EC5_EC6'].astype(str)
 
     # 3. Все остальные столбцы (признаки) - числа (float)
-    exclude_cols = ['CIDs', 'EC1_EC2_EC3_EC4_EC5_EC6']
+    exclude_cols = {'CIDs', 'EC1_EC2_EC3_EC4_EC5_EC6'}
     for col in df.columns:
         if col not in exclude_cols:
-            df[col] = pd.to_numeric(df[col], errors='coerce')
+            # Показываем проблемные значения
+            original = df[col]
+            converted = pd.to_numeric(original, errors='coerce')
+            bad_mask = converted.isna() & original.notna()
+            if bad_mask.any():
+                print(f"В столбце {col} не удалось преобразовать: {original[bad_mask].unique()[:5]}")
+            df[col] = converted
 
-    # Проверка на пропуски после приведения
+    return df
+
+
+def report_missing(df: pd.DataFrame) -> None:
+    """Печатает отчет о пропусках"""
     print("\nПроверка пропусков после приведения типов:")
     missing = df.isna().sum()
     if missing.sum() > 0:
         print(missing[missing > 0])
     else:
-        print("Пропусков нет — данные чистые.")
-
-    return df
+        print("Пропусков нет — данные чистые")
 
 
 def save_to_parquet(df: pd.DataFrame, output_path: str = PARQUET_FILE) -> None:
-    """Сохраняет DataFrame в формат .parquet."""
+    """Сохраняет DataFrame в формат .parquet"""
     df.to_parquet(output_path, index=False)
     print(f"Данные сохранены в {output_path}")
 
 
-def load_and_show_data() -> None:
+def run_pipeline() -> None:
     """
-    Основная функция: загружает данные, показывает их,
-    приводит типы и сохраняет в parquet.
+    Основной пайплайн: загружает данные, показывает их,
+    приводит типы и сохраняет в parquet
     """
     pd.set_option("display.max_columns", None)
 
@@ -88,16 +94,21 @@ def load_and_show_data() -> None:
     print("\nПриведение типов...")
     df_clean = cast_types(df_raw)
 
-    # 4. Показываем результат приведения
+    # 4. Отчет о пропусках
+    report_missing(df_clean)
+
+    # 5. Показываем результат приведения
     print("\nТипы данных после приведения (первые 10 столбцов):")
     print(df_clean.dtypes.head(10))
     print("\nПервые 10 строк датасета (после приведения):")
     print(df_clean.head(10))
+    print("\nИтоговое распределение типов:")
+    print(df_clean.dtypes.value_counts())
 
-    # 5. Сохранение в parquet
+    # 6. Сохранение в parquet
     print("\nСохранение в parquet...")
     save_to_parquet(df_clean)
 
 
 if __name__ == '__main__':
-    load_and_show_data()
+    run_pipeline()
