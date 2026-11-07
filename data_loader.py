@@ -29,9 +29,11 @@ def cast_types(df: pd.DataFrame) -> pd.DataFrame:
     """
     df = df.copy()
 
-    # Проверка наличия нужных столбцов (как просил бот)
-    assert 'CIDs' in df.columns, 'в датасете нет столбца CIDs'
-    assert 'EC1_EC2_EC3_EC4_EC5_EC6' in df.columns, 'в датасете нет целевого столбца'
+    # Проверка наличия нужных столбцов
+    if 'CIDs' not in df.columns:
+        raise ValueError("в датасете нет столбца CIDs")
+    if 'EC1_EC2_EC3_EC4_EC5_EC6' not in df.columns:
+        raise ValueError("в датасете нет целевого столбца EC1_EC2_EC3_EC4_EC5_EC6")
 
     # 1. CIDs - идентификаторы, оставляем строками
     df['CIDs'] = df['CIDs'].astype(str)
@@ -50,7 +52,10 @@ def cast_types(df: pd.DataFrame) -> pd.DataFrame:
     # Проверка на пропуски после приведения
     print("\nПроверка пропусков после приведения типов:")
     missing = df.isna().sum()
-    print(missing[missing > 0])
+    if missing.sum() > 0:
+        print(missing[missing > 0])
+    else:
+        print("Пропусков нет — данные чистые.")
 
     return df
 
