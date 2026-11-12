@@ -4,3 +4,8 @@
 .venv/
 __pycache__/
 .ipynb_checkpoints/
+
+# Секреты и локальные базы
+.env
+creds.db
+*.db

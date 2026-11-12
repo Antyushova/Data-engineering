@@ -135,3 +135,31 @@ uv run plotly_get_chrome
 ```bash
 sudo apt install libnss3 libxss1 libgbm1 libasound2t64
 ```
+
+# Домашнее задание №7
+
+Запись первых 100 строк датасета в удалённую PostgreSQL
+
+Скрипт: `scripts/write_to_db.py`. Параметры подключения читаются из файла `.env` (в репозиторий не попадает, правило `.env` в `.gitignore`). Шаблон переменных: `.env.example`.
+
+**Как запустить**
+
+Из корня репозитория выполните:
+
+```bash
+uv sync
+cp .env.example .env
+```
+
+Заполните `.env` своими значениями: `DB_USER`, `DB_PASSWORD`, `DB_URL`, `DB_PORT`, `DB_ROOT_BASE` (имя БД), `DB_TABLE` (фамилия и инициалы латиницей, например `ivanovsv`). Затем:
+
+```bash
+uv run python data_loader.py
+uv run python scripts/write_to_db.py
+```
+
+Скрипт возьмёт первые 100 строк из `mixed_desc.parquet`, запишет их в таблицу `DB_TABLE` (если таблица уже есть, она будет пересоздана) и выведет число записанных строк.
+
+Файлы `creds.db` и `.env` не должны попадать в репозиторий.
+
+Результат: таблица `antyushovaaa` в базе `homeworks` (100 строк).
