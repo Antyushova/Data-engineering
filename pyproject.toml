@@ -2,21 +2,33 @@
 name = "data-engineering-homeworks"
 version = "0.1.0"
 requires-python = ">=3.10"
+
+# Только то, что нужно для работы самого пакета etl
 dependencies = [
     "pandas>=2.0",
-    "gdown>=5.0",
-    "pyarrow>=14.0",
-    "plotly>=6.0.0",
-    "kaleido>=1.0.0",
     "numpy>=2.2.6",
-    "matplotlib>=3.10.9",
-    "seaborn>=0.13.2",
+    "pyarrow>=14.0",
     "sqlalchemy>=2.0",
     "psycopg2-binary>=2.9",
     "python-dotenv>=1.0",
 ]
 
+[project.optional-dependencies]
+# Для запуска data_loader.py (скачивание данных)
+loader = [
+    "gdown>=5.0",
+]
+
+# Для работы с ноутбуком (EDA)
+eda = [
+    "plotly>=6.0.0",
+    "kaleido>=1.0.0",
+    "matplotlib>=3.10.9",
+    "seaborn>=0.13.2",
+]
+
 [dependency-groups]
+# Инструменты для разработки (не ставятся в прод)
 dev = [
     "ipykernel>=7.3.0",
     "nbformat>=5.11.1",
