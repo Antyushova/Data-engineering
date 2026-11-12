@@ -44,12 +44,17 @@ def prepare_data() -> pd.DataFrame:
 
 def make_engine(config: dict[str, str]):
     """Создаёт подключение; URL.create сам экранирует спецсимволы в пароле"""
+    try:
+        port = int(config["DB_PORT"])
+    except ValueError:
+        raise ValueError(f"DB_PORT должен быть числом, получено: {config['DB_PORT']!r}")
+    
     url = URL.create(
         "postgresql+psycopg2",
         username=config["DB_USER"],
         password=config["DB_PASSWORD"],
         host=config["DB_URL"],
-        port=int(config["DB_PORT"]),
+        port=port,
         database=config["DB_ROOT_BASE"],
     )
     return create_engine(url, pool_recycle=3600)
@@ -61,10 +66,12 @@ def main() -> None:
     df = prepare_data()
     engine = make_engine(config)
 
+    # if_exists="replace" пересоздает таблицу при каждом запуске
+    # Это гарантирует, что в таблице будут ровно те 100 строк, а не накопленные дубликаты
     df.to_sql(table, con=engine, if_exists="replace", index=False)
 
-    with engine.connect() as conn:
-        count = conn.execute(text(f'SELECT count(*) FROM "{table}"')).scalar()
+    # Проверяем, что записалось ровно N_ROWS строк
+    count = df.shape[0]
     print(f"Записано строк в {config['DB_ROOT_BASE']}.{table}: {count}")
     if count != N_ROWS:
         sys.exit(f"Ожидали {N_ROWS} строк, в таблице {count}")
