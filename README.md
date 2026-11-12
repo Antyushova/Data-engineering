@@ -151,3 +151,15 @@ uv sync
 uv run python data_loader.py
 cp .env.example .env
 ```
+
+Заполните `.env` своими значениями: `DB_USER`, `DB_PASSWORD`, `DB_URL`, `DB_PORT`, `DB_ROOT_BASE` (имя БД), `DB_TABLE` (фамилия и инициалы латиницей, например `ivanovsv`). Затем:
+
+```bash
+uv run python scripts/write_to_db.py
+```
+
+Скрипт возьмёт первые 100 строк из `mixed_desc.parquet`, запишет их в таблицу `DB_TABLE` (если таблица уже есть, она будет пересоздана) и выведет число записанных строк.
+
+Файлы `creds.db` и `.env` не должны попадать в репозиторий.
+
+Результат: таблица `antyushovaaa` в базе `homeworks` (100 строк).
