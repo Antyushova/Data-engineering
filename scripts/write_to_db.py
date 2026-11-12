@@ -12,6 +12,7 @@ import pandas as pd
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+from sqlalchemy.sql import quoted_name
 
 ROOT = Path(__file__).resolve().parents[1]
 PARQUET_PATH = ROOT / "mixed_desc.parquet"
@@ -48,7 +49,7 @@ def make_engine(config: dict[str, str]):
         port = int(config["DB_PORT"])
     except ValueError:
         raise ValueError(f"DB_PORT должен быть числом, получено: {config['DB_PORT']!r}")
-    
+
     url = URL.create(
         "postgresql+psycopg2",
         username=config["DB_USER"],
@@ -70,8 +71,10 @@ def main() -> None:
     # Это гарантирует, что в таблице будут ровно те 100 строк, а не накопленные дубликаты
     df.to_sql(table, con=engine, if_exists="replace", index=False)
 
-    # Проверяем, что записалось ровно N_ROWS строк
-    count = df.shape[0]
+    # Проверяем, что данные реально доехали до базы
+    safe_table = quoted_name(table, quote=True)
+    with engine.connect() as conn:
+        count = conn.execute(text(f'SELECT count(*) FROM "{safe_table}"')).scalar()
     print(f"Записано строк в {config['DB_ROOT_BASE']}.{table}: {count}")
     if count != N_ROWS:
         sys.exit(f"Ожидали {N_ROWS} строк, в таблице {count}")
