@@ -148,13 +148,13 @@ sudo apt install libnss3 libxss1 libgbm1 libasound2t64
 
 ```bash
 uv sync
-uv run python data_loader.py
 cp .env.example .env
 ```
 
 Заполните `.env` своими значениями: `DB_USER`, `DB_PASSWORD`, `DB_URL`, `DB_PORT`, `DB_ROOT_BASE` (имя БД), `DB_TABLE` (фамилия и инициалы латиницей, например `ivanovsv`). Затем:
 
 ```bash
+uv run python data_loader.py
 uv run python scripts/write_to_db.py
 ```
 
