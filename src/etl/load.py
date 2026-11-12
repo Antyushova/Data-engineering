@@ -6,23 +6,46 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine, inspect
 from sqlalchemy.engine import URL
 
+REQUIRED_VARS = ["DB_USER", "DB_PASSWORD", "DB_URL", "DB_PORT", "DB_ROOT_BASE"]
+
+
+def get_db_config() -> dict[str, str]:
+    """
+    Читает настройки подключения из .env и проверяет, что все заданы
+    
+    Returns:
+        Словарь с параметрами подключения
+        
+    Raises:
+        RuntimeError: Если какая-то переменная не задана
+    """
+    load_dotenv()
+    
+    config = {name: os.getenv(name) for name in REQUIRED_VARS}
+    missing = [name for name, value in config.items() if not value]
+    
+    if missing:
+        raise RuntimeError(f"В .env не заданы переменные: {', '.join(missing)}")
+        
+    return config
+
 
 def make_engine():
     """Создаёт подключение к PostgreSQL из переменных окружения"""
-    load_dotenv()
+    config = get_db_config()
     
     try:
-        port = int(os.getenv("DB_PORT", ""))
+        port = int(config["DB_PORT"])
     except ValueError as e:
-        raise ValueError(f"DB_PORT должен быть числом, получено: {os.getenv('DB_PORT')!r}") from e
+        raise ValueError(f"DB_PORT должен быть числом, получено: {config['DB_PORT']!r}") from e
 
     url = URL.create(
         "postgresql+psycopg2",
-        username=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
-        host=os.getenv("DB_URL"),
+        username=config["DB_USER"],
+        password=config["DB_PASSWORD"],
+        host=config["DB_URL"],
         port=port,
-        database=os.getenv("DB_ROOT_BASE"),
+        database=config["DB_ROOT_BASE"],
     )
     return create_engine(url)
 
@@ -45,5 +68,5 @@ def load_to_db(df: pd.DataFrame, table_name: str) -> int:
     if not inspect(engine).has_table(table_name):
         raise RuntimeError(f"Таблица {table_name} не была создана!")
         
-    print(f"Записано строк в {os.getenv('DB_ROOT_BASE')}.{table_name}: {written_rows}")
+    print(f"Записано строк в {table_name}: {written_rows}")
     return written_rows
