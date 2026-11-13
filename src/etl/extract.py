@@ -1,4 +1,4 @@
-"""Модуль загрузки (Extract) данных."""
+"""Модуль загрузки (Extract) данных"""
 from pathlib import Path
 import pandas as pd
 
@@ -7,7 +7,7 @@ TARGET_COL = 'EC1_EC2_EC3_EC4_EC5_EC6'
 
 
 def cast_types(df: pd.DataFrame) -> pd.DataFrame:
-    """Приводит типы: все признаки к float, кроме CIDs и целевой переменной."""
+    """Приводит типы: все признаки к float, кроме CIDs и целевой переменной"""
     df = df.copy()
     exclude_cols = {'CIDs', TARGET_COL}
     for col in df.columns:
@@ -18,17 +18,17 @@ def cast_types(df: pd.DataFrame) -> pd.DataFrame:
 
 def extract_data(file_path: Path) -> pd.DataFrame:
     """
-    Загружает датасет из CSV или parquet и приводит типы.
+    Загружает датасет из CSV или parquet и приводит типы
     
     Args:
-        file_path: Путь к файлу (.csv или .parquet).
+        file_path: Путь к файлу (.csv или .parquet)
         
     Returns:
-        DataFrame с исходными данными.
+        DataFrame с исходными данными
         
     Raises:
-        FileNotFoundError: Если файл не найден.
-        ValueError: Если расширение файла не поддерживается.
+        FileNotFoundError: Если файл не найден
+        ValueError: Если расширение файла не поддерживается
     """
     if not file_path.exists():
         raise FileNotFoundError(
@@ -43,5 +43,5 @@ def extract_data(file_path: Path) -> pd.DataFrame:
     else:
         raise ValueError("Поддерживаются только .csv и .parquet")
     
-    print(f"Загружено {df.shape[0]} строк, {df.shape[1]} столбцов.")
+    print(f"Загружено {df.shape[0]} строк, {df.shape[1]} столбцов")
     return df
