@@ -1,11 +1,27 @@
-# Игнорируем сгенерированные файлы данных
+# Данные
+data/*
+!data/.gitkeep
 *.parquet
 *.csv
+
+# Виртуальное окружение и кэш Python
 .venv/
+venv/
 __pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter Notebook
 .ipynb_checkpoints/
 
 # Секреты и локальные базы
 .env
 creds.db
 *.db
+
+# Настройки IDE и OS
+.vscode/
+.idea/
+.DS_Store
