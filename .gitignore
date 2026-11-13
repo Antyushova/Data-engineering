@@ -1,8 +1,8 @@
-# Данные и сгенерированные файлы
+# Данные
+data/*
+!data/.gitkeep
 *.parquet
 *.csv
-data/
-!data/.gitkeep
 
 # Виртуальное окружение и кэш Python
 .venv/
