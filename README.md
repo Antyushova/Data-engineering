@@ -124,8 +124,8 @@ uv run python -m etl.main --dry-run
 # Проверка загрузчика данных
 uv run --extra loader python data_loader.py
 
-# Проверка ETL-пайплайна на 10 строках
-uv run python -m etl.main --dry-run
+# Проверка ETL-пайплайна на 10 строках (без записи в БД)
+uv run python -m etl.main --rows 10 --dry-run
 
 # Проверка отсутствия секретов и файлов данных в Git
 git status
