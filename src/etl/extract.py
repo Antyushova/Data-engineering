@@ -13,7 +13,11 @@ def cast_types(df: pd.DataFrame) -> pd.DataFrame:
     exclude_cols = {'CIDs', TARGET_COL}
     for col in df.columns:
         if col not in exclude_cols:
-            df[col] = pd.to_numeric(df[col], errors='coerce')
+            before = df[col].notna()
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+            lost = int((before & df[col].isna()).sum())
+            if lost > 0:
+                logger.warning(f"Столбец {col}: не удалось преобразовать {lost} значений")
     return df
 
 
