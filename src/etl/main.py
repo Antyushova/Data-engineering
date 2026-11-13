@@ -1,5 +1,4 @@
 """Главный модуль ETL-пайплайна"""
-
 import argparse
 from pathlib import Path
 
@@ -16,7 +15,7 @@ DEFAULT_ROWS = 100
 def main() -> None:
     """Точка входа: запускает ETL-пайплайн"""
     parser = argparse.ArgumentParser(description="ETL-пайплайн для датасета ферментов")
-    parser.add_argument("--file", type=Path, default=DEFAULT_FILE, help="Путь к parquet-файлу")
+    parser.add_argument("--file", type=Path, default=DEFAULT_FILE, help="Путь к CSV или parquet")
     parser.add_argument("--table", type=str, default=DEFAULT_TABLE, help="Имя таблицы в БД")
     parser.add_argument("--rows", type=int, default=DEFAULT_ROWS, help="Количество строк для записи")
     args = parser.parse_args()
@@ -31,6 +30,10 @@ def main() -> None:
     validate_data(df)
     
     print("4. Load...")
+    # Защита от запроса большего числа строк, чем есть в данных
+    if not 1 <= args.rows <= len(df):
+        raise ValueError(f"--rows должен быть от 1 до {len(df)}, получено: {args.rows}")
+        
     df_to_load = df.head(args.rows)
     written = load_to_db(df_to_load, args.table)
     
