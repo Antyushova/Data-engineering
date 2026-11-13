@@ -28,6 +28,10 @@ def main() -> None:
     parser.add_argument("--rows", type=int, default=DEFAULT_ROWS, help="Количество строк для записи")
     args = parser.parse_args()
 
+    # Быстрая валидация --rows до чтения данных
+    if args.rows <= 0:
+        raise ValueError(f"--rows должен быть больше 0, получено: {args.rows}")
+
     logging.info("1. Extract...")
     df = extract_data(args.file)
     
