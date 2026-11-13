@@ -122,7 +122,7 @@ uv run python -m etl.main --dry-run
 
 ```bash
 # Проверка загрузчика данных
-uv run python data_loader.py
+uv run --extra loader python data_loader.py
 
 # Проверка ETL-пайплайна на 10 строках
 uv run python -m etl.main --dry-run
