@@ -41,6 +41,10 @@ def transform_data(df: pd.DataFrame) -> pd.DataFrame:
         df = df.drop(columns=const_cols)
         logger.info(f"Удалено константных столбцов: {len(const_cols)}")
     
+    # ВНИМАНИЕ: удаление признаков по корреляции — это шаг отбора фичей
+    # На этапе моделирования его нужно делать ТОЛЬКО на train-части,
+    # чтобы избежать утечки данных из теста
+    
     # 5. Удаляем дублирующиеся признаки (|r| > 0.95)
     num_df = df.select_dtypes(include=[np.number])
     corr_matrix = num_df.corr().abs()
