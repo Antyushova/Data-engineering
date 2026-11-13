@@ -46,7 +46,7 @@ def main() -> None:
     if args.dry_run:
         if not 1 <= args.rows <= len(df):
             raise ValueError(f"--rows должен быть от 1 до {len(df)}, получено: {args.rows}")
-        logging.info(f"Режим --dry-run: данные готовы. Было бы записано {min(args.rows, len(df))} строк. Итоговый размер: {df.shape}")
+        logging.info(f"Режим --dry-run: данные готовы. Было бы записано {args.rows} строк. Итоговый размер: {df.shape}")
         return
     
     logging.info("4. Load...")
