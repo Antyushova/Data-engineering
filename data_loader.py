@@ -1,8 +1,8 @@
 """
 Скрипт для первичной загрузки и сохранения датасета
 Скачивает исходный CSV с Google Drive, приводит типы и сохраняет в parquet
+Выводит первые 10 строк для проверки 
 """
-
 import gdown
 import pandas as pd
 from pathlib import Path
@@ -19,9 +19,9 @@ def download_csv() -> Path:
         downloaded = gdown.download(id=FILE_ID, output=str(CSV_FILE), quiet=False)
         if downloaded is None:
             CSV_FILE.unlink(missing_ok=True)
-            raise RuntimeError("Не удалось скачать файл. Проверьте доступ к Google Drive")
+            raise RuntimeError("Не удалось скачать файл. Проверьте доступ к Google Drive.")
     else:
-        print("Датасет уже скачан локально")
+        print("Датасет уже скачан локально.")
     return CSV_FILE
 
 
@@ -32,12 +32,17 @@ def load_and_cast(csv_path: Path) -> pd.DataFrame:
     target_col = 'EC1_EC2_EC3_EC4_EC5_EC6'
     exclude_cols = {'CIDs', target_col}
     
-    # Приведение типов
     for col in df.columns:
         if col not in exclude_cols:
             df[col] = pd.to_numeric(df[col], errors='coerce')
             
     return df
+
+
+def show_head(df: pd.DataFrame, n: int = 10) -> None:
+    """Печатает первые n строк DataFrame"""
+    print(f"\nПервые {n} строк датасета:")
+    print(df.head(n).to_string())
 
 
 def main() -> None:
@@ -47,7 +52,10 @@ def main() -> None:
     print("Приводим типы данных...")
     df = load_and_cast(csv_path)
     
-    print(f"Сохранение в {PARQUET_FILE}...")
+    # Показываем первые 10 строк
+    show_head(df, 10)
+    
+    print(f"\nСохранение в {PARQUET_FILE}...")
     df.to_parquet(PARQUET_FILE, index=False)
     
     print(f"Готово! Размер датасета: {df.shape}")
