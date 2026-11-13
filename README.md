@@ -28,7 +28,7 @@
 │       ├── __init__.py
 │       ├── extract.py          # Загрузка данных из CSV или Parquet
 │       ├── transform.py        # Очистка: замена -666, log1p для Ipc, удаление констант и дублей
-│       ├── validate.py         # Валидация формата целевой переменной
+│       ├── validate.py         # Проверка целостности (cids, пропуски, формат)
 │       ├── load.py             # Запись данных в PostgreSQL
 │       └── main.py             # CLI-точка входа ETL-пайплайна
 ├── notebooks/
@@ -77,7 +77,7 @@ DB_ROOT_BASE=your_database
 ### Подготовка данных
 
 ```bash
-uv run python data_loader.py
+uv run --extra loader python data_loader.py
 ```
 
 Скрипт скачивает исходный CSV с Google Drive, приводит числовые признаки к корректным типам, выводит первые 10 строк и сохраняет результат в `mixed_desc.parquet`.
@@ -125,7 +125,7 @@ uv run python -m etl.main --dry-run
 uv run python data_loader.py
 
 # Проверка ETL-пайплайна на 10 строках
-uv run python -m etl.main --rows 10
+uv run python -m etl.main --dry-run
 
 # Проверка отсутствия секретов и файлов данных в Git
 git status
