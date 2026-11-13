@@ -87,10 +87,7 @@ uv run python data_loader.py
 ### Запуск ETL
 
 ```bash
-uv run python -m etl.main \
-  --file mixed_desc.parquet \
-  --table antyushovaaa \
-  --rows 100
+uv run python -m etl.main --file mixed_desc.parquet --table antyushovaaa --rows 100
 ```
 
 ## Основные наблюдения из EDA
