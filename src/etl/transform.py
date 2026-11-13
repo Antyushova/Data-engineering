@@ -25,11 +25,14 @@ def transform_data(df: pd.DataFrame) -> pd.DataFrame:
     if df.columns.duplicated().any():
         raise ValueError("После приведения к нижнему регистру появились дубли имён столбцов")
     
-    # 2. Заменяем сентинел на NaN
-    df = df.replace(SENTINEL_VALUE, np.nan)
+    # 2. Заменяем сентинел на NaN только в числовых столбцах
+    numeric_cols = df.select_dtypes(include="number").columns
+    df[numeric_cols] = df[numeric_cols].mask(df[numeric_cols] == SENTINEL_VALUE, np.nan)
     
-    # 3. Логарифмируем Ipc (если есть и значения >= 0)
-    if IPC_COLUMN in df.columns and df[IPC_COLUMN].min() >= 0:
+    # 3. Логарифмируем Ipc (с проверкой на отрицательные значения)
+    if IPC_COLUMN in df.columns:
+        if (df[IPC_COLUMN].dropna() < 0).any():
+            raise ValueError("Ipc содержит отрицательные значения; log1p неприменим")
         df[IPC_COLUMN] = np.log1p(df[IPC_COLUMN])
     
     # 4. Удаляем константные столбцы (где только одно уникальное значение)
@@ -48,6 +51,7 @@ def transform_data(df: pd.DataFrame) -> pd.DataFrame:
     if to_drop:
         df = df.drop(columns=to_drop)
         print(f"Удалено дублирующихся признаков (|r| > 0.95): {len(to_drop)}")
+        print(f"Примеры удаленных: {to_drop[:5]}")  # Показываем первые 5
         
     print(f"Данные преобразованы. Итоговый размер: {df.shape}")
     return df
