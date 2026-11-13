@@ -35,8 +35,7 @@
 │   └── EDA.ipynb               # Исследовательский анализ данных (Plotly, Seaborn)
 ├── scripts/
 │   ├── read_api.py             # Сбор данных из Open-Meteo API
-│   ├── README.md               # Описание API-сбора и скриншот результата
-│   └── write_to_db.py          # Запись 100 строк в PostgreSQL
+│   └── README.md               # Описание API-сбора и скриншот результата
 ├── data_loader.py              # Скачивание CSV и сохранение в Parquet
 ├── pyproject.toml              # Зависимости и конфигурация проекта
 ├── .env.example                # Шаблон переменных окружения
@@ -69,7 +68,6 @@ DB_PASSWORD=your_password
 DB_URL=your_host
 DB_PORT=5432
 DB_ROOT_BASE=your_database
-DB_TABLE=your_table_name
 ```
 
 **Важно:** файлы `.env`, `creds.db` и любые другие файлы с реальными учётными данными не должны попадать в Git. Они добавлены в `.gitignore`.
