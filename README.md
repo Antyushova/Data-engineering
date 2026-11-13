@@ -11,7 +11,7 @@
 **Multi-label Classification of enzyme substrates**
 
 - Источник (Kaggle): [EC Mixed Class](https://www.kaggle.com/datasets/gopalns/ec-mixed-class)
-- Google Drive: [Ссылка на CSV](https://drive.google.com/file/d/1DOeTDP_pXucQPUl2GR0uTaNKJzYvOjC6/view?usp=sharing)
+- Google Drive: [ссылка на CSV](https://drive.google.com/file/d/1DOeTDP_pXucQPUl2GR0uTaNKJzYvOjC6/view?usp=sharing)
 - Формат: CSV, разделитель - запятая, кодировка - UTF-8
 - Размер (исходный): 1039 строк, 1226 столбцов
 - Размер (рабочий, после приведения типов): 1039 строк, 198 столбцов
