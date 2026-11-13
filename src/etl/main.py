@@ -1,11 +1,19 @@
 """Главный модуль ETL-пайплайна"""
 import argparse
+import logging
 from pathlib import Path
 
 from etl.extract import extract_data
 from etl.transform import transform_data
 from etl.validate import validate_data
 from etl.load import load_to_db
+
+# Настройка логирования
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
 
 DEFAULT_FILE = Path("mixed_desc.parquet")
 DEFAULT_TABLE = "antyushovaaa"
@@ -20,17 +28,16 @@ def main() -> None:
     parser.add_argument("--rows", type=int, default=DEFAULT_ROWS, help="Количество строк для записи")
     args = parser.parse_args()
 
-    print("1. Extract...")
+    logging.info("1. Extract...")
     df = extract_data(args.file)
     
-    print("2. Transform...")
+    logging.info("2. Transform...")
     df = transform_data(df)
     
-    print("3. Validate...")
+    logging.info("3. Validate...")
     validate_data(df)
     
-    print("4. Load...")
-    # Защита от запроса большего числа строк, чем есть в данных
+    logging.info("4. Load...")
     if not 1 <= args.rows <= len(df):
         raise ValueError(f"--rows должен быть от 1 до {len(df)}, получено: {args.rows}")
         
