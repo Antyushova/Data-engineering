@@ -20,8 +20,12 @@ def transform_data(df: pd.DataFrame) -> pd.DataFrame:
     if df.columns.duplicated().any():
         raise ValueError("После приведения к нижнему регистру появились дубли имён столбцов")
     
-    # 2. Заменяем сентинел на NaN только в числовых столбцах
+    # 2. Заменяем сентинел на NaN только в числовых столбцах (с логированием)
     numeric_cols = df.select_dtypes(include="number").columns
+    for col in numeric_cols:
+        n_replaced = int((df[col] == SENTINEL_VALUE).sum())
+        if n_replaced > 0:
+            logger.info(f"Сентинел {SENTINEL_VALUE} в {col}: {n_replaced} значений")
     df[numeric_cols] = df[numeric_cols].mask(df[numeric_cols] == SENTINEL_VALUE, np.nan)
     
     # 3. Логарифмируем Ipc (с проверкой на отрицательные значения)
