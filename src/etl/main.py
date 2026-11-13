@@ -8,6 +8,7 @@ from etl.transform import transform_data
 from etl.validate import validate_data
 from etl.load import load_to_db
 
+# Настройка логирования
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
@@ -18,7 +19,9 @@ DEFAULT_FILE = Path("mixed_desc.parquet")
 DEFAULT_TABLE = "antyushovaaa"
 DEFAULT_ROWS = 100
 
+
 def main() -> None:
+    """Точка входа: запускает ETL-пайплайн"""
     parser = argparse.ArgumentParser(description="ETL-пайплайн для датасета ферментов")
     parser.add_argument("--file", type=Path, default=DEFAULT_FILE, help="Путь к CSV или parquet")
     parser.add_argument("--table", type=str, default=DEFAULT_TABLE, help="Имя таблицы в БД")
@@ -26,6 +29,7 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true", help="Прогнать Extract+Transform+Validate без записи в БД")
     args = parser.parse_args()
 
+    # Быстрая валидация --rows до чтения данных
     if args.rows <= 0:
         raise ValueError(f"--rows должен быть больше 0, получено: {args.rows}")
 
@@ -38,10 +42,13 @@ def main() -> None:
     logging.info("3. Validate...")
     validate_data(df)
     
+    # Если указан --dry-run, проверяем --rows и выходим
     if args.dry_run:
-        logging.info(f"Режим --dry-run: данные готовы. Итоговый размер: {df.shape}")
+        if not 1 <= args.rows <= len(df):
+            raise ValueError(f"--rows должен быть от 1 до {len(df)}, получено: {args.rows}")
+        logging.info(f"Режим --dry-run: данные готовы. Было бы записано {min(args.rows, len(df))} строк. Итоговый размер: {df.shape}")
         return
-
+    
     logging.info("4. Load...")
     if not 1 <= args.rows <= len(df):
         raise ValueError(f"--rows должен быть от 1 до {len(df)}, получено: {args.rows}")
@@ -51,6 +58,7 @@ def main() -> None:
     
     if written != args.rows:
         raise RuntimeError(f"Ожидали {args.rows} строк, записано {written}")
+
 
 if __name__ == "__main__":
     main()
